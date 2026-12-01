@@ -9,7 +9,7 @@ const dbConfig = {
     host: process.env.DBHOST,
     user: process.env.DBUSER,
     password: process.env.DBPASSWORD,
-    datebase: process.env.DATABASE,
+    database: process.env.DATABASE,
     connectionLimit: 5
 };
 
