@@ -35,12 +35,14 @@
             </tr>
         </table>
         <table>
+            <% if( row.userid == userid ) { %>
             <tr>
-                <td width="50%""><a href="/board/edit/<%= row.idx %>">[수정]</a></td>
+                <td width="50%"><a href="/board/edit/<%= row.idx %>">[수정]</a></td>
                 <td><a href="/board/del/<%= row.idx %>">[삭제]</a></td>
             </tr>
+            <% } %>
             <tr>
-                <td colspan="2"><a href="/board/list">[목록]</a></td>
+                <td colspan="2"><a href="/board/list/<%= page %>">[목록]</a></td>
             </tr>
         </table>
 </body>

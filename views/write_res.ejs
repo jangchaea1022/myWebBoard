@@ -12,7 +12,9 @@
         <button onclick="history.go(-1)">이전으로</button>
     <%} else { %>
         <p>글이 정상적으로 등록되었습니다.</p>
-        <button onclick="location.href='/board/list'">목록</button>
+        <script>
+            location.href='/board/list';
+        </script>
     <% } %>
 </body>
 </html>

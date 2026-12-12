@@ -5,11 +5,12 @@ const router = express.Router();
 // 라우팅 설정
 router.route('/write')
 .get((req,res)=>{
-    res.render('write');
+    res.render('write', {userid: req.session.userid});
 })
 .post(async(req,res)=>{
  // post data 얻기
-     const {userid, title, content} = req.body;
+     const {title, content} = req.body;
+     let userid = req.session.userid;
      if( !userid || !title || !content ) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
      }
@@ -63,9 +64,10 @@ router.route('/list{/*page}') // 선택적 파라메터로 page 받기
    }
 });
 // 글 보기
-router.route('/view/:idx')
+router.route('/view/:idx/:page')
 .get(async (req, res)=> {
    let idx = req.params.idx;
+   let page = req.params.page;
    // db 연결
    let dbConn = require('../db/dbConnect');
    
@@ -79,7 +81,7 @@ router.route('/view/:idx')
       let [rows] = await dbConn.query(sql);
       if( rows.length == 0 ) return res.status(400).send('글이 존재하지 않습니다');
       rows[0].content = nl2br(rows[0].content);
-      return res.render('view', { row: rows[0] });
+      return res.render('view', { row: rows[0], page: page, userid: req.session.userid });
    } catch(err) {
       console.error(`${idx} 글번호 조회 오류:`, err);
       return res.status(400).send('글 조회 오류');
@@ -97,6 +99,11 @@ router.route('/edit/:idx')
       let sql = `select * from board where idx = ${idx}`;
       let [rows] = await dbConn.query(sql);
       if( rows.length == 0 ) return res.status(400).send('글이 존재하지 않습니다');
+
+      if( rows[0].userid != req.session.userid ) {
+         return res.status(400).send('작성자만 수정할 수 있습니다.');
+      }
+
       return res.render('edit', { row: rows[0] });
    } catch(err) {
       console.error(`${idx} 글번호 조회 오류:`, err);
@@ -107,7 +114,8 @@ router.route('/edit/:idx')
    // 글 번호 파라메터
    let idx = req.params.idx;
 // post data 얻기
-     const {userid, title, content} = req.body;
+     const {title, content} = req.body;
+     let userid = req.session.userid;
      if( !userid || !title || !content ) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
      }
@@ -115,30 +123,73 @@ router.route('/edit/:idx')
      const dbConn = require('../db/dbConnect');
      // 글 수정
      try{
-        let sql = `update board set title='${title}', content='${content}' where idx = ${idx}`;
+        let sql = `select * from board where idx = ${idx}`;
+        let [rows] = await dbConn.query(sql);
+
+        if( rows.length == 0 ) {
+         return res.status(400).send('글이 존재하지 않습니다');
+        }
+
+        if( rows[0].userid != userid ) {
+         return res.status(400).send('작성자만 수정할 수 있습니다.');
+        }
+
+        sql = `update board set title='${title}', content='${content}' where idx = ${idx} and userid='${userid}'`;
         let [results] = await dbConn.query(sql);
         return res.render('edit_res', {error:false});
-     } catch(err) {
+        
+      } catch(err) {
       console.error('업데이트 쿼리 실행 오류:', err);
       return res.render('edit_res', {error:true});
      }
 });
 // 글 삭제
  router.route('/del/:idx')
- .get( (req, res)=> {
+ .get(async (req, res)=> {
    let idx = req.params.idx;
-   return res.render('del');
- })
+   let dbConn = require('../db/dbConnect');
+
+   try {
+      let sql = `select * from board where idx = ${idx}`;
+      let [rows] = await dbConn.query(sql);
+
+      if( rows.length == 0 ) {
+         return res.status(400).send('글이 존재하지 않습니다');
+      }
+
+      if( rows[0].userid != req.session.userid ) {
+         return res.status(400).send('작성자만 삭제할 수 있습니다.');
+      }
+
+      return res.render('del');
+
+   } catch(err) {
+      console.error('글 조회 오류:', err);
+      return res.status(400).send('글 조회 오류');
+   }
+})
  .post(async (req, res)=> {
    let idx = req.params.idx;
+   let userid = req.session.userid;
 
      // mysql 모듈 불러오기
      const dbConn = require('../db/dbConnect');
      // 글 삭제
      try{
-        let sql = `delete from board where idx = ${idx}`;
+        let sql = `select * from board where idx = ${idx}`;
+        let [rows] = await dbConn.query(sql);
+
+        if( rows.length == 0 ) {
+         return res.status(400).send('글이 존재하지 않습니다');
+        }
+
+        if( rows[0].userid != userid ) {
+         return res.status(400).send('작성자만 삭제할 수 있습니다.');
+        }
+        sql = `delete from board where idx = ${idx} and userid='${userid}'`;
         let [results] = await dbConn.query(sql);
         return res.render('del_res', {error:false});
+
      } catch(err) {
       console.error('업데이트 쿼리 실행 오류:', err);
       return res.render('del_res', {error:true});
