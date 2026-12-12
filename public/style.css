@@ -1,0 +1,92 @@
+/* CAMPUS DIARY — 공통 스타일 */
+/* 1. 강의자료의 기본 선택자, 색상, 글꼴, 배경, 여백, 테두리, 배치 */
+body {
+    background-color: #faf7ef;
+    color: #394957;
+    font-family: 'Malgun Gothic', '맑은 고딕', Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    margin: 0;
+    padding: 48px 32px;
+}
+h1 { color: #245b92; font-size: 25px; margin: 0 0 18px; }
+p { margin: 6px 0 12px; }
+a { color: #245b92; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.diary { position: relative; background-color: #ffffff; border: 1px solid #ccd5dd; margin: 0 auto; padding: 34px 36px 28px 48px; }
+.auth, .notice { width: 440px; text-align: center; }
+.board { width: 1000px; }
+.record { width: 740px; }
+.brand { color: #245b92; font-size: 25px; font-weight: bold; line-height: 1.3; }
+.subtitle { color: #687e90; font-size: 13px; margin: 5px 0 0; }
+.masthead { border-bottom: 1px solid #c9deef; padding: 10px 0 20px; margin-bottom: 24px; }
+.mascots img { width: 74px; height: auto; vertical-align: middle; }
+.auth .mascots img, .notice .mascots img { width: 82px; }
+.record .mascots img { width: 65px; }
+table { width: 100%; border: 0; }
+th { background-color: #c9deef; color: #245b92; font-weight: bold; }
+th, td { padding: 11px 9px; border-bottom: 1px solid #e3e9ee; vertical-align: middle; }
+.form-table td:first-child { text-align: left; color: #245b92; font-weight: bold; }
+.form-table td[colspan] { text-align: center; }
+.form-table td { border: 0; }
+input, textarea, select, button { font-family: inherit; font-size: 14px; color: #394957; }
+input, textarea, select { background-color: #f8fbfd; border: 1px solid #c9deef; padding: 10px 12px; }
+input:focus, textarea:focus, select:focus { border-color: #245b92; }
+input[type='submit'], input[type='reset'], input[type='button'], button, .action {
+    background-color: #e7eff6; color: #245b92; border: 1px solid #c9deef;
+    padding: 10px 18px; text-align: center; font-weight: bold;
+}
+input[type='submit'], .primary { background-color: #245b92; color: white; border-color: #245b92; }
+input[type='submit']:hover, .primary:hover { background-color: #194775; }
+button:hover, input[type='button']:hover, input[type='reset']:hover, .action:hover { text-decoration: none; border-color: #83afd8; }
+.form-table input[type='text'], .form-table input[type='password'], .form-table textarea { width: 100%; }
+textarea { line-height: 1.8; }
+.tools { margin: 0 0 18px; }
+.tools p { margin: 0; }
+.post-list { text-align: center; }
+.post-list td:nth-child(3) { text-align: left; }
+.post-list tr:hover td { background-color: #f5f9fc; }
+.pager td { text-align: center; border: 0; }
+.filters { background-color: #f4f8fc; padding: 14px; margin-top: 16px; }
+.detail td:first-child { color: #245b92; font-weight: bold; width: 95px; background-color: #f5f9fc; }
+.detail .post-content { text-align: left; height: 170px; vertical-align: top; }
+.actions td { text-align: center; border: 0; }
+.footer-note { font-size: 12px; color: #687e90; text-align: center; margin: 26px 0 0; }
+
+/* 2. AI 도움으로 확장한 디자인: 격자, 그림자, 스프링, 반응형 배치 등 */
+* { box-sizing: border-box; }
+body { background-image: linear-gradient(#e9e4d8 1px, transparent 1px), linear-gradient(90deg, #e9e4d8 1px, transparent 1px); background-size: 22px 22px; }
+.diary { max-width: 100%; border-radius: 8px; box-shadow: 5px 7px 0 #e4dfd3, 0 10px 28px rgba(70,80,90,.07); }
+.diary::before { content: ''; position: absolute; top: 20px; bottom: 20px; left: -12px; width: 25px; background: radial-gradient(ellipse 12px 4px at center, #9cabb9 80%, transparent 100%) center top / 25px 36px repeat-y; pointer-events: none; }
+.diary::after { content: ''; position: absolute; top: -12px; left: 42%; width: 100px; height: 24px; background: #c9deef; opacity: .85; transform: rotate(-4deg); pointer-events: none; }
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.auth .masthead, .notice .masthead { flex-direction: column; gap: 8px; }
+.mascots { display: flex; align-items: center; justify-content: center; gap: 10px; flex-shrink: 0; }
+.mascots img { filter: drop-shadow(2px 3px 0 #e1eaf1); }
+.mascots img:first-child { transform: rotate(-5deg); }
+.mascots img:last-child { transform: rotate(5deg); }
+.board h1 { background: #245b92; color: white; padding: 10px 16px; border-radius: 4px; }
+.record h1, .auth h1, .notice h1 { display: inline-block; background-color: #e4eef7; padding: 4px 18px; border-radius: 3px; }
+table { border-collapse: collapse; }
+input, textarea, select, button, .action { border-radius: 5px; }
+input[type='submit'], input[type='reset'], input[type='button'], button, .action { cursor: pointer; display: inline-block; }
+input[readonly] { background-color: #edf1f4; color: #64788a; }
+textarea { resize: vertical; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.tools .links { display: flex; gap: 8px; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border: 1px solid #dce7ef; border-radius: 5px; }
+.filters input[name='keyword'] { flex: 1; min-width: 130px; }
+.post-list td { overflow-wrap: anywhere; }
+.detail td { overflow-wrap: anywhere; }
+.scroll-table { overflow-x: auto; }
+.post-list { min-width: 620px; }
+@media (max-width: 620px) {
+    body { padding: 32px 19px; }
+    .diary { padding: 26px 16px 22px 23px; }
+    .brand { font-size: 21px; }
+    .masthead { flex-wrap: wrap; }
+    .mascots img { width: 55px; }
+    th, td { padding: 8px 5px; }
+    .form-table td:first-child { width: 66px; }
+    .filters select, .filters input[name='keyword'] { max-width: 100%; }
+}
