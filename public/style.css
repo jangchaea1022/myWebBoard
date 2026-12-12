@@ -52,7 +52,7 @@ textarea { line-height: 1.8; }
 .pager td { text-align: center; border: 0; }
 .filters { background-color: #f4f8fc; padding: 14px; margin-top: 16px; }
 .detail td:first-child { color: #245b92; font-weight: bold; width: 95px; background-color: #f5f9fc; }
-.detail .post-content { text-align: left; height: 170px; vertical-align: top; vertical-align: top;
+.detail .post-content { text-align: left; height: 170px; vertical-align: top;
     white-space: pre-wrap; }
 .actions td { text-align: center; border: 0; }
 .footer-note { font-size: 12px; color: #687e90; text-align: center; margin: 26px 0 0; }
