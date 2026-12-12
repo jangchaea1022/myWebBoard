@@ -125,9 +125,9 @@ router.route('/list{/*page}') // 선택적 파라메터로 page 받기
                text = row.userid;
             }
 
-            // 검색어와 일치하는 게시글 저장
-            if( keyword == '' || text == keyword ) {
-               searchRows[searchRows.length] = row;
+            // 검색어가 포함된 게시글 저장
+            if( keyword == '' || text.includes(keyword) ) {
+                searchRows[searchRows.length] = row;
             }
          }
 
