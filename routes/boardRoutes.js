@@ -44,6 +44,25 @@ router.route('/list{/*page}') // 선택적 파라메터로 page 받기
         return res.send("<script>location.href='/users/login';</script>");
     }
    let page = req.params.page || 0; // 페이지 받기
+
+    // 검색 및 정렬 조건 저장
+   if( req.query.apply == '1' ) {
+      req.session.field = req.query.field || 'title';
+      req.session.keyword = req.query.keyword || '';
+      req.session.sort = req.query.sort || 'new';
+      req.session.scope = req.query.scope || 'all';
+   }
+
+   // 검색 및 정렬 조건 얻기
+   let field = req.session.field || 'title';
+   let keyword = req.session.keyword || '';
+   let sort = req.session.sort || 'new';
+   let scope = req.session.scope || 'all';
+
+   if( typeof keyword !== 'string' ) {
+    keyword = '';
+   }
+
    // 변수 설정
    let totalCount = 0;  // 전체 글의 수
    let pageCount = 5;   // 페이지 당 글의 수
@@ -68,7 +87,13 @@ router.route('/list{/*page}') // 선택적 파라메터로 page 받기
    try{
       let sql = `select idx, userid, title, reg_date, hit from board order by idx desc limit ${offset}, ${pageCount}`;
       let [rows] = await dbConn.query(sql);
-      return res.render('list', {rows: rows, page: page, totalPage: totalPage});
+      return res.render('list', {
+         rows: rows,
+         page: page,
+         totalPage: totalPage,
+         name: req.session.name
+         totalCount: totalCount
+      });
    } 
    catch(err) {
       console.error(`${page} 페이지 글 목록 조회 오류:`, err);
