@@ -35,7 +35,7 @@
         <a class="action" href="/users/logout">로그아웃</a>
     </div>
     </div>
-    <div class="scroll-table"></div>
+    <div class="scroll-table">
     <table class="post-list">
         <tr>
             <th>글번호</th>
@@ -63,11 +63,12 @@
         <% } %>
 
     </table>
+    </div>
     <%
         let prev = page-1;
         let next = Number(page)+1; 
     %>
-    <table>
+    <table class="pager">
         <tr>
             <td width="33%">
                 <% if( prev >= 0 ) { %>
@@ -83,7 +84,7 @@
         </tr>
     </table>
 
-    <form action="/board/list" method="get">
+    <form class="filters" action="/board/list" method="get">
         <input type="hidden" name="apply" value="1">
 
         <select name="field">
@@ -106,8 +107,10 @@
         </select>
 
         <input type="submit" value="적용">
-        <a href="/board/list?apply=1">[초기화]</a>
+        <a class="action" href="/board/list?apply=1">초기화</a>
     </form>
 
+    <p class="footer-note">CAMPUS DIARY · 우리의 캠퍼스 기록</p>
+</div>
 </body>
 </html>

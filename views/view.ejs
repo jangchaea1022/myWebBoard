@@ -8,8 +8,21 @@
 </head>
 
 <body>
+    <div class="diary record">
+
+    <div class="masthead">
+        <div>
+            <div class="brand">CAMPUS DIARY</div>
+            <p class="subtitle">우리의 소중한 기록</p>
+        </div>
+
+        <div class="mascots">
+            <img src="/images/suho.png" alt="수호">
+        </div>
+    </div>
+
     <h1>글보기</h1>
-        <table>
+        <table class="detail">
             <tr>
                 <td>작성자</td>
                 <td><%= row.userid %></td>
@@ -30,19 +43,27 @@
                 <td>내용</td>
                 <!-- %= 을 %-로 수정하면 html 출력 -->
                 <!-- %- include('file') % -->
-                <td><%= row.content %></td>
+                <td class="post-content"><%= row.content %></td>
             </tr>
         </table>
-        <table>
+        <table class="actions">
             <% if( row.userid == userid ) { %>
             <tr>
-                <td width="50%"><a href="/board/edit/<%= row.idx %>">[수정]</a></td>
-                <td><a href="/board/del/<%= row.idx %>">[삭제]</a></td>
+                <td width="50%">
+                    <a class="action" href="/board/edit/<%= row.idx %>">수정</a>
+                </td>
+                <td>
+                    <a class="action" href="/board/del/<%= row.idx %>">삭제</a>
+                </td>
             </tr>
             <% } %>
             <tr>
-                <td colspan="2"><a href="/board/list/<%= page %>">[목록]</a></td>
+                <td colspan="2">
+                    <a class="action primary" href="/board/list/<%= page %>">목록</a>
+                </td>
             </tr>
         </table>
+        <p class="footer-note">CAMPUS DIARY</p>
+</div>
 </body>
 </html>

@@ -7,9 +7,21 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+    <div class="diary record">
+
+    <div class="masthead">
+        <div>
+            <div class="brand">CAMPUS DIARY</div>
+            <p class="subtitle">우리의 기록을 고쳐 써요.</p>
+        </div>
+
+        <div class="mascots">
+            <img src="/images/suya.png" alt="수야">
+        </div>
+    </div>
     <h1>글수정</h1>
     <form name="edit" action="" method="post">
-        <table>
+        <table class="form-table">
             <tr>
                 <td>작성자</td>
                 <td><input type="text" name="userid" value="<%= row.userid %>" readonly required></td>
@@ -30,5 +42,7 @@
             </tr>
         </table>
     </form>
+     <p class="footer-note">CAMPUS DIARY</p>
+</div>
 </body>
 </html>
