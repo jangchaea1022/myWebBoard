@@ -91,3 +91,12 @@ textarea { resize: vertical; }
     .form-table td:first-child { width: 66px; }
     .filters select, .filters input[name='keyword'] { max-width: 100%; }
 }
+
+/* 캐릭터 출처 및 학생 과제 안내 */
+.copyright {
+    font-size: 11px;
+    color: #7C8D9A;
+    text-align: center;
+    margin-top: 20px;
+    line-height: 1.6;
+}
