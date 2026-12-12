@@ -200,7 +200,7 @@ router.route('/view/:idx/:page')
          rows[0].hit = rows[0].hit + 1;
       }
 
-      rows[0].content = nl2br(rows[0].content);
+      //rows[0].content = nl2br(rows[0].content);
       return res.render('view', { row: rows[0], page: page, userid: req.session.userid });
    } catch(err) {
       console.error(`${idx} 글번호 조회 오류:`, err);
