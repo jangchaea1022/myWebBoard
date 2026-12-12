@@ -7,6 +7,19 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+    <div class="diary notice">
+
+    <div class="masthead">
+        <div>
+            <div class="brand">CAMPUS DIARY</div>
+            <p class="subtitle">캠퍼스 알림</p>
+        </div>
+
+        <div class="mascots">
+            <img src="/images/suho.png" alt="수호">
+        </div>
+    </div>
+    
     <h1>글삭제</h1>
     <% if( error ) { %>
         <p style="color: red;">글 삭제 오류 입니다.</p>
@@ -17,5 +30,8 @@
             location.href='/board/list';
         </script>
     <% } %>
+
+    <p class="footer-note">CAMPUS DIARY</p>
+</div>
 </body>
 </html>

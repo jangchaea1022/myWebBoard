@@ -7,6 +7,19 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+    <div class="diary notice">
+
+    <div class="masthead">
+        <div>
+            <div class="brand">CAMPUS DIARY</div>
+            <p class="subtitle">캠퍼스 알림</p>
+        </div>
+
+        <div class="mascots">
+            <img src="/images/suya.png" alt="수야">
+        </div>
+    </div>
+    
     <h1>회원가입</h1>
     <% if( error ) { %>
         <p><%=msg%></p>
@@ -15,5 +28,8 @@
         <p><%=name%>님, 가입을 환영합니다!</p>
         <button onclick="location.href='/users/login'">로그인하기</button>
     <% } %>
+    
+    <p class="footer-note">CAMPUS DIARY</p>
+</div>
 </body>
 </html>
