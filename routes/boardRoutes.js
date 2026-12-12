@@ -64,7 +64,7 @@ router.route('/list{/*page}') // 선택적 파라메터로 page 받기
       console.error('전체 글수 조회 오류:', err);
       return res.status(400).send('전체 글수 조회 오류');
    }
-   // 페이지 글 목록 조회SS
+   // 페이지 글 목록 조회
    try{
       let sql = `select idx, userid, title, reg_date, hit from board order by idx desc limit ${offset}, ${pageCount}`;
       let [rows] = await dbConn.query(sql);
