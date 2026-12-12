@@ -7,9 +7,21 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+    <div class="diary auth">
+
+    <div class="masthead">
+        <div>
+            <div class="brand">CAMPUS DIARY</div>
+            <p class="subtitle">우리의 새로운 이야기를 시작해요.</p>
+        </div>
+
+        <div class="mascots">
+            <img src="/images/suya.png" alt="수야">
+        </div>
+    </div>
     <h1>회원가입</h1>
     <form name="reg" action="" method="post">
-        <table>
+        <table class="form-table">
             <tr>
                 <td>아이디</td>
                 <td><input type="text" name="userid" placeholder="사용할 아이디 입력" required></td>
@@ -31,5 +43,8 @@
             </tr>
         </table>
     </form>
+        <a href="/users/login">로그인 화면으로</a>
+        <p class="footer-note">CAMPUS DIARY</p>
+</div>
 </body>
 </html>
