@@ -12,6 +12,9 @@
     <h1>게시판</h1>
     <p><%= name %>님, 환영합니다!</p>
     <p>전체 게시글 : <%= totalCount %>개</p>
+    <% if( keyword != '' || scope == 'mine' ) { %>
+    <p>검색 결과 : <%= resultCount %>개</p>
+    <% } %>
     <a href="/board/write">[글쓰기]</a>
     <a href="/users/logout">[로그아웃]</a>
     <table>
@@ -33,6 +36,13 @@
             <td><%= row.hit %></td>
         </tr>
         <% } %>
+
+        <% if( rows.length == 0 ) { %>
+            <tr>
+                <td colspan="5">게시글이 없습니다.</td>
+            </tr>
+        <% } %>
+
     </table>
     <%
         let prev = page-1;
@@ -53,5 +63,32 @@
             </td>
         </tr>
     </table>
+
+    <form action="/board/list" method="get">
+        <input type="hidden" name="apply" value="1">
+
+        <select name="field">
+            <option value="title" <% if(field == 'title') { %>selected<% } %>>제목</option>
+            <option value="content" <% if(field == 'content') { %>selected<% } %>>내용</option>
+            <option value="userid" <% if(field == 'userid') { %>selected<% } %>>작성자</option>
+        </select>
+
+        <input type="text" name="keyword" value="<%= keyword %>" placeholder="검색어 입력">
+
+        <select name="sort">
+            <option value="new" <% if(sort == 'new') { %>selected<% } %>>최신순</option>
+            <option value="old" <% if(sort == 'old') { %>selected<% } %>>오래된순</option>
+            <option value="hit" <% if(sort == 'hit') { %>selected<% } %>>조회수순</option>
+        </select>
+
+        <select name="scope">
+            <option value="all" <% if(scope == 'all') { %>selected<% } %>>전체 게시글</option>
+            <option value="mine" <% if(scope == 'mine') { %>selected<% } %>>내가 작성한 글</option>
+        </select>
+
+        <input type="submit" value="적용">
+        <a href="/board/list?apply=1">[초기화]</a>
+    </form>
+
 </body>
 </html>

@@ -83,18 +83,90 @@ router.route('/list{/*page}') // 선택적 파라메터로 page 받기
       console.error('전체 글수 조회 오류:', err);
       return res.status(400).send('전체 글수 조회 오류');
    }
+  
    // 페이지 글 목록 조회
    try{
-      let sql = `select idx, userid, title, reg_date, hit from board order by idx desc limit ${offset}, ${pageCount}`;
-      let [rows] = await dbConn.query(sql);
+      // 정렬 기준 설정
+      let order = 'idx desc';
+
+      if( sort == 'old' ) {
+         order = 'idx asc';
+      }
+      else if( sort == 'hit' ) {
+         order = 'hit desc, idx desc';
+      }
+
+      let resultCount = totalCount;
+      let rows;
+
+      // 검색 또는 내가 작성한 글 조회
+      if( keyword != '' || scope == 'mine' ) {
+
+         let sql = `select * from board order by ${order}`;
+         let [results] = await dbConn.query(sql);
+
+         let searchRows = [];
+
+         for(let i = 0; i < results.length; i++) {
+            let row = results[i];
+
+            // 내가 작성한 글 확인
+            if( scope == 'mine' && row.userid != req.session.userid ) {
+               continue;
+            }
+
+            // 검색 대상 설정
+            let text = row.title;
+
+            if( field == 'content' ) {
+               text = row.content;
+            }
+            else if( field == 'userid' ) {
+               text = row.userid;
+            }
+
+            // 검색어와 일치하는 게시글 저장
+            if( keyword == '' || text == keyword ) {
+               searchRows[searchRows.length] = row;
+            }
+         }
+
+         // 검색 결과의 페이지 계산
+         resultCount = searchRows.length;
+         totalPage = Math.ceil(resultCount/pageCount);
+
+         if( page >= totalPage ) page = totalPage-1;
+         if( page < 0 ) page = 0;
+
+         offset = page * pageCount;
+
+         rows = [];
+
+         for(let i = offset; i < offset+pageCount && i < resultCount; i++) {
+            rows[rows.length] = searchRows[i];
+         }
+      }
+      else {
+         // 전체 게시글 조회
+         let sql = `select idx, userid, title, reg_date, hit from board order by ${order} limit ${offset}, ${pageCount}`;
+         let [results] = await dbConn.query(sql);
+         rows = results;
+      }
+
       return res.render('list', {
          rows: rows,
          page: page,
          totalPage: totalPage,
-         name: req.session.name
-         totalCount: totalCount
+         name: req.session.name,
+         totalCount: totalCount,
+         resultCount: resultCount,
+         field: field,
+         keyword: keyword,
+         sort: sort,
+         scope: scope
       });
-   } 
+   }
+
    catch(err) {
       console.error(`${page} 페이지 글 목록 조회 오류:`, err);
       return res.status(400).send('게시물 목록 조회 오류');

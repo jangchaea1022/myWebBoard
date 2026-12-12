@@ -89,6 +89,10 @@ router.route('/logout')
 .get((req,res)=>{
     delete req.session.userid;
     delete req.session.name;
+    delete req.session.field;
+    delete req.session.keyword;
+    delete req.session.sort;
+    delete req.session.scope;
 
     return res.send("<script>location.href='/users/login';</script>");
 });

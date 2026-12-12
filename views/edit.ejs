@@ -21,7 +21,10 @@
                 <td>내용</td>
                 <td><textarea name ="content" cols="30" rows="10" required><%= row.content %> </textarea></td>
             </tr>
-            <td colspan="2"><input type="reset" value="취소" onclick="history.go(-1)"> <input type="submit" value="수정"></td>
+            <td colspan="2">
+                <input type="button" value="취소" onclick="history.go(-1)">
+                <input type="submit" value="수정">
+            </td>
         </table>
     </form>
 </body>
