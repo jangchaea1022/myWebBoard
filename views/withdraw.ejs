@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회원탈퇴</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="diary record">
+
+    <div class="masthead">
+        <div>
+            <div class="brand">CAMPUS DIARY</div>
+            <p class="subtitle">우리들의 소중한 캠퍼스 이야기</p>
+        </div>
+
+        <div class="mascots">
+            <img src="/images/suya.png" alt="수야">
+            <img src="/images/suho.png" alt="수호">
+        </div>
+    </div>
+
+    <h1>회원탈퇴</h1>
+
+<div class="member-warning">
+    <p>회원탈퇴 시 회원정보와 본인이 작성한 모든 게시글이 삭제됩니다.</p>
+    <p>삭제된 정보는 복구할 수 없습니다.</p>
+</div>
+
+<form action="/users/withdraw" method="post">
+
+    <input type="hidden" name="token" value="<%= token %>">
+
+    <table class="form-table">
+        <tr>
+            <td>현재 비밀번호</td>
+            <td>
+                <input type="password" name="passwd" required>
+            </td>
+        </tr>
+
+        <tr>
+            <td colspan="2">
+                <label>
+                    <input type="checkbox" name="agree" value="yes" required>
+                    회원정보 및 게시글 삭제에 동의합니다.
+                </label>
+            </td>
+        </tr>
+
+        <tr>
+            <td colspan="2">
+                <input class="danger" type="submit" value="회원탈퇴">
+                <a class="action" href="/users/info">취소</a>
+            </td>
+        </tr>
+    </table>
+
+</form>
+
+    <p class="footer-note">CAMPUS DIARY</p>
+    </div>
+</body>
+</html>

@@ -83,18 +83,39 @@ router.route('/login')
      const dbConn = require('../db/dbConnect');
      // 사용자 확인
      try{
-        let sql = `select * from user where userid='${userid}' and passwd=password('${passwd}')`;
-        let [rows] = await dbConn.query(sql);
+        let sql = 'select * from user where userid=? and passwd=password(?)';
+        let [rows] = await dbConn.execute(sql, [userid, passwd]);
         if( rows.length == 0 ) {
             console.error('로그인 오류');
             return res.render('login_res', {error: true, msg: '아이디 또는 비밀번호가 일치하지 않습니다.'});
         }
         console.log('사용자 로그인:', userid);
         let name = rows[0].name;
-        // 세션에 인증 정보 저장
-        req.session.userid = userid;
-        req.session.name = name;
-        return res.render('login_res', {error: false, name: name});
+
+// 로그인 세션 재생성
+return req.session.regenerate((err)=>{
+
+    if( err ) {
+        return res.status(500).send('로그인 처리 오류');
+    }
+
+    // 세션에 인증 정보 저장
+    req.session.userid = rows[0].userid;
+    req.session.name = name;
+
+    req.session.authStamp = crypto.createHash('sha256')
+        .update(JSON.stringify([
+            rows[0].userid,
+            rows[0].passwd,
+            rows[0].reg_date
+        ]))
+        .digest('hex');
+
+    return res.render('login_res', {
+        error: false,
+        name: name
+    });
+});
      } catch(err) {
         console.error('쿼리 실행 오류:', err);
         return res.status(400).send('쿼리 실행 오류');
@@ -127,7 +148,6 @@ router.route('/info')
         return res.status(400).send('쿼리 실행 오류');
     }
 });
-req.session.name = name.trim();
 
 // 회원정보 수정
 router.route('/edit')
@@ -178,6 +198,17 @@ router.route('/edit')
             email.trim(),
             userid
         ]);
+
+        // 변경된 이름을 세션에도 반영
+        req.session.name = name.trim();
+
+        return res.send("<script>alert('회원정보가 수정되었습니다.');location.href='/users/info';</script>");
+
+    } catch(err) {
+        console.error('쿼리 실행 오류:', err);
+        return res.status(400).send('쿼리 실행 오류');
+    }
+});
 
 // 비밀번호 변경
 router.route('/password')
@@ -247,14 +278,90 @@ router.route('/password')
       }
    });
 
-        // 변경된 이름을 세션에도 반영
-        req.session.name = name.trim();
+// 회원탈퇴
+router.route('/withdraw')
+.get(loginRequired, (req,res)=>{
 
-        return res.send("<script>alert('회원정보가 수정되었습니다.');location.href='/users/info';</script>");
+    return res.render('withdraw', {
+        token: memberToken(req)
+    });
+
+})
+.post(loginRequired, checkToken, async(req,res)=>{
+
+    const {passwd, agree} = req.body;
+    let userid = req.session.userid;
+
+    // 비밀번호 입력 및 탈퇴 동의 확인
+    if( typeof passwd !== 'string' ||
+        passwd == '' || agree !== 'yes' ) {
+
+        return res.send("<script>alert('비밀번호 입력 및 탈퇴 동의가 필요합니다.');history.go(-1);</script>");
+    }
+
+    const dbConn = require('../db/dbConnect');
+    let conn;
+
+    try {
+        conn = await dbConn.getConnection();
+
+        // 트랜잭션 시작
+        await conn.beginTransaction();
+
+        // 현재 비밀번호 확인
+        let sql = 'select userid from user where userid=? and passwd=password(?) for update';
+        let [rows] = await conn.execute(sql, [userid, passwd]);
+
+        if( rows.length == 0 ) {
+            await conn.rollback();
+
+            return res.send("<script>alert('현재 비밀번호가 일치하지 않습니다.');history.go(-1);</script>");
+        }
+
+        // 본인이 작성한 게시글 삭제
+        sql = 'delete from board where userid=?';
+        await conn.execute(sql, [userid]);
+
+        // 회원정보 삭제
+        sql = 'delete from user where userid=?';
+        let [results] = await conn.execute(sql, [userid]);
+
+        if( results.affectedRows !== 1 ) {
+            throw new Error('회원 삭제 실패');
+        }
+
+        // 삭제 작업 완료
+        await conn.commit();
+
+        // 로그인 세션 종료
+        return req.session.destroy((err)=>{
+
+            if( err ) {
+                return res.status(500).send('탈퇴는 완료되었으나 세션 종료 중 오류가 발생했습니다.');
+            }
+
+            return res.send("<script>alert('회원탈퇴가 완료되었습니다.');location.href='/users/login';</script>");
+        });
 
     } catch(err) {
+
+        // 오류 발생 시 삭제 작업 취소
+        if( conn ) {
+            try {
+                await conn.rollback();
+            } catch(rollbackErr) {
+                console.error('롤백 오류');
+            }
+        }
+
         console.error('쿼리 실행 오류:', err);
-        return res.status(400).send('쿼리 실행 오류');
+        return res.status(400).send('회원탈퇴 처리 중 오류가 발생했습니다.');
+
+    } finally {
+
+        if( conn ) {
+            conn.release();
+        }
     }
 });
 
@@ -267,6 +374,8 @@ router.route('/logout')
     delete req.session.keyword;
     delete req.session.sort;
     delete req.session.scope;
+    delete req.session.authStamp;
+    delete req.session.memberToken;
 
     return res.send("<script>location.href='/users/login';</script>");
 });

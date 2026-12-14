@@ -108,3 +108,57 @@ textarea { resize: vertical; }
 input, textarea, select, button {
     font-family: 'Gowun Dodum', sans-serif;
 }
+
+/* 회원정보 버튼 영역 */
+.member-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+/* 회원정보 수정 이메일 입력창 */
+.form-table input[type='email'] {
+    width: 100%;
+}
+
+/* 회원탈퇴 버튼 */
+.action.danger,
+input[type='submit'].danger {
+    background-color: #f9eeee;
+    color: #9c4141;
+    border-color: #e0b9b9;
+}
+
+/* 회원탈퇴 버튼 마우스 효과 */
+.action.danger:hover,
+input[type='submit'].danger:hover {
+    background-color: #f3dede;
+}
+
+/* 회원탈퇴 안내 문구 */
+.member-warning {
+    background-color: #f9eeee;
+    border: 1px solid #e0b9b9;
+    border-radius: 5px;
+    color: #9c4141;
+    padding: 12px;
+    margin-bottom: 15px;
+}
+
+/* 게시판 상단 버튼 줄바꿈 */
+.tools .links {
+    flex-wrap: wrap;
+}
+
+/* 회원탈퇴 동의 체크박스 */
+.form-table input[type='checkbox'] {
+    width: auto;
+    margin-right: 5px;
+}
+
+/* 회원탈퇴 동의 문구 */
+.form-table label {
+    font-size: 14px;
+}

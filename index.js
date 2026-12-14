@@ -38,6 +38,54 @@ app.use( session({
     }
 }));
 
+// 회원정보 변경에 따른 로그인 세션 확인
+app.use(async(req,res,next)=>{
+
+    if( !req.session.userid ) {
+        return next();
+    }
+
+    try {
+        const dbConn = require('./db/dbConnect');
+
+        let sql = 'select userid, name, passwd, reg_date from user where userid=?';
+
+        let [rows] = await dbConn.execute(sql, [
+            req.session.userid
+        ]);
+
+        let stamp = '';
+
+        if( rows.length > 0 ) {
+            stamp = crypto.createHash('sha256')
+                .update(JSON.stringify([
+                    rows[0].userid,
+                    rows[0].passwd,
+                    rows[0].reg_date
+                ]))
+                .digest('hex');
+        }
+
+        if( stamp == '' || stamp !== req.session.authStamp ) {
+            return req.session.destroy((err)=>{
+
+                if( err ) {
+                    return res.status(500).send('세션 종료 오류');
+                }
+
+                return res.send("<script>location.href='/users/login';</script>");
+            });
+        }
+
+        req.session.name = rows[0].name;
+
+        next();
+
+    } catch(err) {
+        return res.status(503).send('회원 인증 확인 중 오류가 발생했습니다.');
+    }
+});
+
 app.get('/', (req,res) => {
     if( !req.session.userid ) {
         return res.send("<script>location.href='/users/login';</script>");
