@@ -1,8 +1,36 @@
 // express module 불러오기
 const express = require('express');
+const crypto = require('crypto');
 //const { useId } = require('react');
 // 라우터 생성
 const router = express.Router();
+// 로그인 여부 확인
+function loginRequired(req, res, next) {
+    if( !req.session.userid ) {
+        return res.send("<script>location.href='/users/login';</script>");
+    }
+
+    next();
+}
+
+// 회원정보 변경 요청 확인용 토큰
+function memberToken(req) {
+    if( !req.session.memberToken ) {
+        req.session.memberToken = crypto.randomBytes(32).toString('hex');
+    }
+
+    return req.session.memberToken;
+}
+
+// 회원정보 변경 요청 검사
+function checkToken(req, res, next) {
+    if( !req.body || !req.session.memberToken ||
+        req.body.token !== req.session.memberToken ) {
+        return res.status(403).send('잘못된 요청입니다.');
+    }
+
+    next();
+}
 // 라우팅 설정
 router.route('/reg')
 .get((req,res)=>{
@@ -73,15 +101,161 @@ router.route('/login')
      }
 });
 
+// 회원정보 조회
 router.route('/info')
-.get((req,res)=>{
-   // 세션에서 인증 정보 얻기
-   let userid = req.session.userid;
-   let name = req.session.name;
-   if( !userid || !name ) {
-      return res.status(401).send('로그인이 필요합니다.');
-   }
-   return res.status(200).send(`사용자 정보: ${userid} / ${name}`);
+.get(async(req,res)=>{
+    let userid = req.session.userid;
+
+    if( !userid ) {
+        return res.send("<script>location.href='/users/login';</script>");
+    }
+
+    const dbConn = require('../db/dbConnect');
+
+    try {
+        let sql = 'select userid, name, email, reg_date from user where userid=?';
+        let [rows] = await dbConn.execute(sql, [userid]);
+
+        if( rows.length == 0 ) {
+            return res.send("<script>location.href='/users/logout';</script>");
+        }
+
+        return res.render('info', {user: rows[0]});
+
+    } catch(err) {
+        console.error('쿼리 실행 오류:', err);
+        return res.status(400).send('쿼리 실행 오류');
+    }
+});
+req.session.name = name.trim();
+
+// 회원정보 수정
+router.route('/edit')
+.get(loginRequired, async(req,res)=>{
+
+    const dbConn = require('../db/dbConnect');
+    let userid = req.session.userid;
+
+    try {
+        let sql = 'select userid, name, email from user where userid=?';
+        let [rows] = await dbConn.execute(sql, [userid]);
+
+        if( rows.length == 0 ) {
+            return res.send("<script>location.href='/users/logout';</script>");
+        }
+
+        return res.render('userEdit', {
+            user: rows[0],
+            token: memberToken(req)
+        });
+
+    } catch(err) {
+        console.error('쿼리 실행 오류:', err);
+        return res.status(400).send('쿼리 실행 오류');
+    }
+})
+.post(loginRequired, checkToken, async(req,res)=>{
+
+    const {name, email} = req.body;
+    let userid = req.session.userid;
+
+    if( typeof name !== 'string' ||
+        typeof email !== 'string' ||
+        name.trim() == '' ||
+        name.trim().length > 20 ||
+        email.length > 50 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ) {
+
+        return res.send("<script>alert('이름과 이메일을 확인해 주세요.');history.go(-1);</script>");
+    }
+
+    const dbConn = require('../db/dbConnect');
+
+    try {
+        let sql = 'update user set name=?, email=? where userid=?';
+        await dbConn.execute(sql, [
+            name.trim(),
+            email.trim(),
+            userid
+        ]);
+
+// 비밀번호 변경
+router.route('/password')
+.get(loginRequired, (req,res)=>{
+
+    return res.render('passwordEdit', {
+        token: memberToken(req)
+    });
+
+})
+.post(loginRequired, checkToken, async(req,res)=>{
+
+    const {passwd, newPasswd, confirmPasswd} = req.body;
+    let userid = req.session.userid;
+
+    if( typeof passwd !== 'string' ||
+        typeof newPasswd !== 'string' ||
+        typeof confirmPasswd !== 'string' ||
+        passwd == '' ) {
+
+        return res.send("<script>alert('모든 항목을 입력해 주세요.');history.go(-1);</script>");
+    }
+
+    // 새 비밀번호 길이 확인
+    if( newPasswd.length < 8 || newPasswd.length > 128 ) {
+        return res.send("<script>alert('새 비밀번호는 8~128자로 입력해 주세요.');history.go(-1);</script>");
+    }
+
+    // 새 비밀번호 확인
+    if( newPasswd !== confirmPasswd ) {
+        return res.send("<script>alert('새 비밀번호가 일치하지 않습니다.');history.go(-1);</script>");
+    }
+
+    if( passwd === newPasswd ) {
+        return res.send("<script>alert('기존 비밀번호와 다른 비밀번호를 입력해 주세요.');history.go(-1);</script>");
+    }
+
+    const dbConn = require('../db/dbConnect');
+
+    try {
+        // 현재 비밀번호가 일치하는 회원만 변경
+        let sql = 'update user set passwd=password(?) where userid=? and passwd=password(?)';
+
+        let [results] = await dbConn.execute(sql, [
+            newPasswd,
+            userid,
+            passwd
+        ]);
+
+        if( results.affectedRows == 0 ) {
+            return res.send("<script>alert('현재 비밀번호가 일치하지 않습니다.');history.go(-1);</script>");
+        }
+
+        // 비밀번호 변경 후 로그인 세션 종료
+        return req.session.destroy((err)=>{
+
+            if( err ) {
+                return res.status(500).send('비밀번호는 변경되었으나 세션 종료 중 오류가 발생했습니다.');
+            }
+
+            return res.send("<script>alert('비밀번호가 변경되었습니다. 다시 로그인해 주세요.');location.href='/users/login';</script>");
+        });
+
+      } catch(err) {
+        console.error('쿼리 실행 오류:', err);
+        return res.status(400).send('쿼리 실행 오류');
+      }
+   });
+
+        // 변경된 이름을 세션에도 반영
+        req.session.name = name.trim();
+
+        return res.send("<script>alert('회원정보가 수정되었습니다.');location.href='/users/info';</script>");
+
+    } catch(err) {
+        console.error('쿼리 실행 오류:', err);
+        return res.status(400).send('쿼리 실행 오류');
+    }
 });
 
 // 로그아웃

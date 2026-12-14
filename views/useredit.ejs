@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회원정보 수정</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="diary record">
+
+    <div class="masthead">
+        <div>
+            <div class="brand">CAMPUS DIARY</div>
+            <p class="subtitle">우리들의 소중한 캠퍼스 이야기</p>
+        </div>
+
+        <div class="mascots">
+            <img src="/images/suya.png" alt="수야">
+            <img src="/images/suho.png" alt="수호">
+        </div>
+    </div>
+
+<h1>회원정보 수정</h1>
+
+<form action="/users/edit" method="post">
+
+    <input type="hidden" name="token" value="<%= token %>">
+
+    <table class="form-table">
+        <tr>
+            <td>아이디</td>
+            <td>
+                <input type="text" value="<%= user.userid %>" readonly>
+            </td>
+        </tr>
+        <tr>
+            <td>이름</td>
+            <td>
+                <input type="text" name="name"
+                    value="<%= user.name %>"
+                    maxlength="20" required>
+            </td>
+        </tr>
+        <tr>
+            <td>이메일</td>
+            <td>
+                <input type="email" name="email"
+                    value="<%= user.email %>"
+                    maxlength="50" required>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2">
+                <input type="submit" value="수정">
+                <a class="action" href="/users/info">취소</a>
+            </td>
+        </tr>
+    </table>
+
+</form>
+
+    <p class="footer-note">CAMPUS DIARY</p>
+    </div>
+</body>
+</html>
